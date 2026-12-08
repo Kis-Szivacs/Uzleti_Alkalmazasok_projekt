@@ -1,0 +1,1 @@
+# Uzleti_Alkalmazasok_projekt
