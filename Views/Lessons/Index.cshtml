@@ -1,0 +1,84 @@
+﻿@model IEnumerable<SakkMester.Models.ChessLesson>
+
+@{
+    ViewData["Title"] = "Sakk Leckék";
+    int userTier = ViewBag.UserTier ?? 0;
+
+    string GetTierName(int tier) => tier switch
+    {
+        0 => "Ingyenes",
+        1 => "Arany",
+        2 => "Platina",
+        3 => "Gyémánt",
+        _ => "Ismeretlen"
+    };
+
+    string GetTierBadge(int tier) => tier switch
+    {
+        0 => "bg-secondary",
+        1 => "bg-warning text-dark",
+        2 => "bg-info text-dark",
+        3 => "bg-primary",
+        _ => "bg-dark"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="fw-bold mb-1">♟️ Sakk Leckék</h1>
+        <p class="text-muted mb-0">
+            Jelenlegi hozzáférési szinted: <span class="badge @GetTierBadge(userTier)">@GetTierName(userTier)</span>
+        </p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">➕ Új lecke felvétele</a>
+    }
+</div>
+
+<div class="row g-4">
+    @foreach (var lesson in Model)
+    {
+        bool isUnlocked = userTier >= lesson.RequiredTierLevel;
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 @(isUnlocked ? "" : "bg-light")">
+                <div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-dark">@lesson.Category?.Name</span>
+                        <span class="badge @GetTierBadge(lesson.RequiredTierLevel)">
+                            @GetTierName(lesson.RequiredTierLevel)
+                        </span>
+                    </div>
+
+                    <h5 class="card-title fw-bold mt-2">@lesson.Title</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        @(lesson.Content.Length > 100 ? lesson.Content.Substring(0, 100) + "..." : lesson.Content)
+                    </p>
+
+                    <div class="d-flex gap-2 mt-3">
+                        @if (isUnlocked)
+                        {
+                            <a asp-action="Details" asp-route-id="@lesson.Id" class="btn btn-success flex-grow-1">
+                                📖 Megnyitás
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Subscriptions" asp-action="Index" class="btn btn-outline-primary flex-grow-1">
+                                🔒 @GetTierName(lesson.RequiredTierLevel) csomag szükséges
+                            </a>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <form asp-action="Delete" asp-route-id="@lesson.Id" method="post" onsubmit="return confirm('Biztosan törlöd ezt a leckét?');">
+                                <button type="submit" class="btn btn-danger">🗑️</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

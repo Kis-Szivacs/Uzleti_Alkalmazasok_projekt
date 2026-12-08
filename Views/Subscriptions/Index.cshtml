@@ -1,0 +1,72 @@
+﻿@model IEnumerable<SakkMester.Models.SubscriptionPlan>
+
+@{
+    ViewData["Title"] = "Előfizetési csomagok";
+    int currentTier = ViewBag.CurrentTier ?? -1;
+}
+
+<div class="text-center mb-5">
+    <h1 class="fw-bold">♟️ Válassz SakkMester csomagot!</h1>
+    <p class="lead text-muted">Minél magasabb csomagot választasz, annál több mesterszintű lecke és elemzés nyílik meg előtted.</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var plan in Model)
+    {
+        bool isCurrent = (currentTier == plan.TierLevel);
+        bool isPopular = (plan.TierLevel == 2); 
+        string borderClass = isPopular ? "border-primary border-2 shadow" : "border-0 shadow-sm";
+
+        <div class="col-md-3">
+            <div class="card h-100 @borderClass">
+                @if (isPopular)
+                {
+                    <div class="card-header bg-primary text-white text-center fw-bold">
+                        ⭐ Legnépszerűbb
+                    </div>
+                }
+                <div class="card-body d-flex flex-column p-4">
+                    <h4 class="card-title fw-bold text-center">@plan.Name</h4>
+                    <p class="text-muted text-center small">@plan.Description</p>
+
+                    <div class="text-center my-3">
+                        <span class="display-6 fw-bold">@plan.MonthlyPrice.ToString("N0") Ft</span>
+                        <span class="text-muted">/ hó</span>
+                    </div>
+
+                    <hr />
+
+                    <ul class="list-unstyled mb-4 flex-grow-1">
+                        @foreach (var feature in plan.Features.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <li class="mb-2">✅ @feature</li>
+                        }
+                    </ul>
+
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        if (isCurrent)
+                        {
+                            <button class="btn btn-outline-success w-100" disabled>✔️ Jelenlegi csomagod</button>
+                        }
+                        else
+                        {
+                            <form asp-action="Subscribe" method="post">
+                                <input type="hidden" name="planId" value="@plan.Id" />
+                                <button type="submit" class="btn @(isPopular ? "btn-primary" : "btn-dark") w-100">
+                                    @(plan.TierLevel > currentTier ? "⬆️ Váltás erre" : "Kiválasztás")
+                                </button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-dark w-100">
+                            🔑 Bejelentkezés
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

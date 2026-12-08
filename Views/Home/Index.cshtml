@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Kezdőlap";
+}
+
+<div class="text-center py-4">
+    <h1 class="display-5 fw-bold mb-2">♟️ Üdvözöl a SakkMester!</h1>
+    <p class="lead text-muted mb-5">
+        Fejleszd a sakk tudásod szintre szabott leckékkel és előfizetési csomagokkal.
+    </p>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 p-3">
+                <div class="card-body d-flex flex-column">
+                    <div class="display-4 mb-3">📚</div>
+                    <h4 class="card-title fw-bold">Sakk Leckék</h4>
+                    <p class="card-text text-muted flex-grow-1">
+                        Megnyitások, taktikák, középjáték-stratégiák és nagymesteri végjátékok egy helyen.
+                    </p>
+                    <a asp-controller="Lessons" asp-action="Index" class="btn btn-dark w-100 mt-3">
+                        Leckék megnyitása
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-primary border-2 p-3">
+                <div class="card-body d-flex flex-column">
+                    <div class="display-4 mb-3">⭐</div>
+                    <h4 class="card-title fw-bold">Előfizetési csomagok</h4>
+                    <p class="card-text text-muted flex-grow-1">
+                        Válassz az Ingyenes, Arany, Platina vagy Gyémánt csomagok közül, és oldd fel az összes tartalmat!
+                    </p>
+                    <a asp-controller="Subscriptions" asp-action="Index" class="btn btn-primary w-100 mt-3">
+                        Csomagok megtekintése
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 p-3">
+                <div class="card-body d-flex flex-column">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <div class="display-4 mb-3">💳</div>
+                        <h4 class="card-title fw-bold">Előfizetésem</h4>
+                        <p class="card-text text-muted flex-grow-1">
+                            Nézd meg az aktív csomagod érvényességét, válts szintet vagy tekintsd meg a számláidat.
+                        </p>
+                        <a asp-controller="Subscriptions" asp-action="MySubscription" class="btn btn-success w-100 mt-3">
+                            Előfizetés kezelése
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="display-4 mb-3">🔑</div>
+                        <h4 class="card-title fw-bold">Fiók és belépés</h4>
+                        <p class="card-text text-muted flex-grow-1">
+                            Jelentkezz be vagy regisztrálj új fiókot, hogy előfizethess és nyomon kövesd a szinted.
+                        </p>
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-dark flex-grow-1">Belépés</a>
+                            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-dark flex-grow-1">Regisztráció</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="mt-4">
+            <a asp-controller="Lessons" asp-action="Create" class="btn btn-warning fw-bold px-4">
+                ➕ Új sakk lecke felvétele (Admin)
+            </a>
+        </div>
+    }
+</div>
